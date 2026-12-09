@@ -13,15 +13,68 @@ build/
 dist/
 *.spec
 
+# Segredos e credenciais
+.env*
+!.env.example
+*.pem
+*.key
+*.pfx
+secrets.*
+credentials.*
+.agents/*
+
+# Bancos e dumps
+*.sqlite
+*.db
+*.bak
+*.dump
+dumps/*.sql
+
+# Extracoes em diretorios de dados e saida
+data/**/*.csv
+data/**/*.xlsx
+data/**/*.xls
+data/**/*.parquet
+data/**/*.pdf
+output/**/*.csv
+output/**/*.xlsx
+output/**/*.xls
+output/**/*.parquet
+output/**/*.pdf
+exports/**/*.csv
+exports/**/*.xlsx
+exports/**/*.xls
+exports/**/*.parquet
+exports/**/*.pdf
+reports_out/**/*.csv
+reports_out/**/*.xlsx
+reports_out/**/*.xls
+reports_out/**/*.parquet
+reports_out/**/*.pdf
+tmp/**/*.csv
+tmp/**/*.xlsx
+tmp/**/*.xls
+tmp/**/*.parquet
+tmp/**/*.pdf
+
 # Logs e temporarios
 *.log
 *.tmp
-*.bak
+!logs/HISTORICO_SESSAO.md
+!logs/archive/*.md
 
 # Arquivos locais de email
 *.mbox
 Inbox
 Inbox_*
+Sent
+Sent_*
+Archives
+Archives_*
+Drafts
+Drafts_*
+Trash
+Trash_*
 
 # IDE/editor
 .vscode/

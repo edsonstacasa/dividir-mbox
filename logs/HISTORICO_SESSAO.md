@@ -1,25 +1,27 @@
-# Histórico de Sessão - Santa Casa de Batatais
-# Última modificação: 05/06/2026
+# Histórico de Sessão - Divisor de Arquivos Mbox
+# Última modificação: 09/12/2026
 
 ## Informações do Projeto
-- **Cliente/Local:** Santa Casa de Misericórdia de Batatais
-- **Objetivo:** Revisar e manter scripts Python no workspace local.
+- **Cliente/Local:** Instituição Hospitalar (anonimizado)
+- **Objetivo:** Utilitário desktop (CLI e GUI) em Python para dividir arquivos mbox por ano ou ano-mês sem dependências externas.
 
 ## Diretrizes de Trabalho
-- Manter este histórico atualizado imediatamente após decisões, correções, criação de arquivos ou mudança de status.
-- Comunicação objetiva, com foco em causa raiz e impacto técnico.
-- Não usar valores hexadecimais diretamente em código gerado, salvo em `theme.json`.
+- Seguir `.agents/rules/docs_governance.md` (logs em `logs/HISTORICO_SESSAO.md`, especificações em `docs/ESPECIFICACOES.md`, auditoria LGPD no `.gitignore` e rotação para `logs/archive/`).
+- Seguir `.agents/rules/pc_desktop_dev.md` (portabilidade de caminhos no Windows, stdlib apenas, type hints, `argparse`, `stderr` e exit codes padronizados).
+- Comunicação objetiva, com foco em causa-raiz e impacto técnico.
 
 ## Estrutura de Arquivos
-- `dividir_mbox.py` — script Python principal; solicita o arquivo mbox de entrada e gera saídas por ano ou por ano-mês.
-- `dividir_mbox_gui.py` — versão com interface gráfica Tkinter para selecionar arquivo mbox e modo de divisão.
-- `README.md` — documentação de uso em Windows/Linux, distribuição e geração de executável Windows.
-- `.gitignore` — regras para ignorar cache Python, builds PyInstaller, ambientes virtuais e arquivos mbox locais.
-- `HISTORICO_SESSAO.md` — histórico persistente da sessão.
-- `__pycache__/` — artefato gerado por `py -m py_compile` durante validação de sintaxe.
-- `build/` — artefato local gerado pelo PyInstaller, ignorado pelo Git.
-- `dist/dividir_mbox_gui.exe` — executável Windows compilado da versão GUI.
-- `dividir_mbox_gui.spec` — especificação local gerada pelo PyInstaller, ignorada pelo Git.
+- `dividir_mbox.py` — módulo núcleo de parsing/divisão mbox e interface CLI (`argparse` com fallback interativo).
+- `dividir_mbox_gui.py` — interface gráfica Tkinter que reutiliza o núcleo de `dividir_mbox.py`.
+- `README.md` — documentação de uso (CLI e GUI), distribuição e geração de executável Windows.
+- `assets/dividir_mbox.png` — ícone recortado com fundo transparente (512x512).
+- `assets/dividir_mbox.ico` — ícone Windows multi-resolução (16x16 a 256x256) embutido no `.exe` e carregado pela GUI.
+- `.gitignore` — regras de bloqueio LGPD (segredos, bancos, extrações, logs locais, mboxes) e artefatos de build/cache.
+- `logs/HISTORICO_SESSAO.md` — histórico persistente de sessões e decisões.
+- `docs/ESPECIFICACOES.md` — especificações técnicas, contratos de dados, NFRs e governança LGPD.
+- `.agents/rules/docs_governance.md` — diretriz de governança documental do workspace.
+- `.agents/rules/pc_desktop_dev.md` — diretriz de desenvolvimento desktop Windows (Python/C/C++).
+- `__pycache__/`, `build/`, `dist/`, `*.spec` — artefatos locais de compilação/execução ignorados pelo Git.
 
 ---
 
@@ -73,7 +75,7 @@
 ### 05/06/2026: Correção de Erro em Mbox sem Extensão no GUI Compilado
 - **Ações:** Alterados `dividir_mbox_gui.py` e `dividir_mbox.py` para ler o mbox de entrada via streaming binário com `BytesParser`; mantida escrita das saídas com `mailbox.mbox`; atualizado `README.md` com recomendação de recompilar o `.exe` após alteração e fechar o Thunderbird antes de processar arquivos do perfil.
 - **Decisões:** A entrada não depende mais de `mailbox.mbox(create=False)`; arquivos mbox sem extensão do Thunderbird passam a ser lidos por `open(..., "rb")` e parseados por separadores `From `.
-- **Bugs corrigidos:** GUI compilada retornava `Errno 22 Invalid argument` ao abrir `C:\Users\Cenf\Documents\Inbox` → abertura direta via `mailbox.mbox` era frágil no Windows/EXE para arquivo real sem extensão → substituída leitura de entrada por parser mbox em streaming.
+- **Bugs corrigidos:** GUI compilada retornava `Errno 22 Invalid argument` ao abrir `C:\Users\<usuario>\Documents\Inbox` → abertura direta via `mailbox.mbox` era frágil no Windows/EXE para arquivo real sem extensão → substituída leitura de entrada por parser mbox em streaming.
 
 ### 05/06/2026: Correção Final para Executável GUI em Windows sem Python
 - **Ações:** Removido uso de `mailbox.mbox` também na escrita das saídas em `dividir_mbox_gui.py` e `dividir_mbox.py`; saída passou a ser escrita em binário preservando o bloco mbox original; adicionados traceback detalhado no log da GUI, validação prévia de leitura do arquivo e título `Dividir mbox 1.1`; filtro do seletor agora cobre arquivos `.mbox` e arquivos sem extensão; recompilado `dist/dividir_mbox_gui.exe` com `py -m PyInstaller --onefile --windowed --clean dividir_mbox_gui.py`.
@@ -84,6 +86,21 @@
 - **Ações:** Atualizado `README.md` com seção de solução de problemas para `Errno 22` causado por antivírus bloqueando mbox com mensagem/anexo malicioso.
 - **Decisões:** Diagnóstico final do caso reportado: o arquivo `Inbox` continha e-mail com malware e foi bloqueado pelo antivírus; as mudanças de leitura/escrita binária permanecem como robustez adicional, não como causa raiz principal do caso real.
 - **Bugs corrigidos:** Erro no `.exe` GUI ao processar `Inbox` → antivírus bloqueava o arquivo por detecção de malware em e-mail armazenado → documentado procedimento seguro: verificar alerta/quarentena, fechar Thunderbird, usar cópia do mbox e tratar o arquivo como potencialmente contaminado.
+
+### 09/12/2026: Adequação às Regras de Governança e Diretrizes Desktop Python
+- **Ações:** Refatorado `dividir_mbox.py` (núcleo compartilhado `dividir_mbox()`, type hints, `contextlib.ExitStack`, `argparse` com fallback interativo, erros em `stderr`, exit codes padronizados e tratamento específico em `obter_periodo`); refatorado `dividir_mbox_gui.py` para reutilizar `dividir_mbox` eliminando duplicação DRY e adicionando type hints; atualizado `README.md` com uso CLI via argumentos; ampliado `.gitignore` conforme Seção 4 de `docs_governance.md`; migrado histórico para `logs/HISTORICO_SESSAO.md` com anonimização e criado `docs/ESPECIFICACOES.md`.
+- **Decisões:** Mantido modo interativo como fallback apenas quando `dividir_mbox.py` é invocado sem caminho de arquivo nos argumentos; centralizado o núcleo de divisão em `dividir_mbox.py` para evitar divergência entre CLI e GUI.
+- **Bugs corrigidos:** `obter_periodo` capturava `Exception` genérico sem checar retorno `None` de `parsedate_to_datetime`, e GUI aceitava campo de caminho vazio resolvendo para o diretório atual → exceção ampla mascarava falhas e `Path("")` virava `.` → restringidas exceções de parse, validado `dt is None` e bloqueado campo vazio na GUI antes de `Path(...).resolve()`.
+
+### 09/12/2026: Criação de Ícone e Compilação do Executável GUI
+- **Ações:** Removido excesso de fundo branco via flood-fill a partir das bordas (preservando o envelope branco interno) e gerado `assets/dividir_mbox.png` (512x512) e `assets/dividir_mbox.ico` (16x16 a 256x256); integrado o carregamento do ícone em `dividir_mbox_gui.py` usando `sys._MEIPASS`; atualizados `README.md` e `docs/ESPECIFICACOES.md`; compilado `dist/dividir_mbox_gui.exe` com PyInstaller usando `--icon=assets/dividir_mbox.ico --add-data "assets/dividir_mbox.ico;assets"`.
+- **Decisões:** Aplicado flood-fill 4-conectado com limpeza de halo de 2 pixels e margem simétrica de ~4% para manter proporção e transparência sem apagar elementos internos brancos; fallback protegido com `tk.TclError` caso o `.ico` não possa ser carregado em algum ambiente.
+- **Bugs corrigidos:** Nenhum.
+
+### 09/12/2026: Atualização do Ícone e Recompilação do Executável GUI
+- **Ações:** Substituídos `assets/dividir_mbox.png` (512x512) e `assets/dividir_mbox.ico` (16x16 a 256x256) a partir da nova imagem fornecida, removendo o excesso de fundo branco com flood-fill a partir das bordas, limpeza de halo de 2 pixels e margem de ~4%; recompilado `dist/dividir_mbox_gui.exe` com PyInstaller usando o novo ícone.
+- **Decisões:** Mantido o mesmo pipeline de transparência, recorte proporcional e empacotamento com `--icon` e `--add-data`.
+- **Bugs corrigidos:** Nenhum.
 
 ### Tarefas Pendentes
 - [x] Revisar `dividir_mbox.py` — solicitação atual do usuário.
@@ -97,3 +114,5 @@
 - [x] Corrigir erro `Errno 22` na versão GUI compilada com arquivo `Inbox` sem extensão — solicitação atual do usuário.
 - [x] Corrigir persistência do erro no `.exe` GUI distribuído para Windows sem Python — solicitação atual do usuário.
 - [x] Documentar diagnóstico real de bloqueio por antivírus em mbox com malware — solicitação atual do usuário.
+- [x] Adequar código, `.gitignore` e documentação às regras `.agents/rules/docs_governance.md` e `.agents/rules/pc_desktop_dev.md`.
+- [x] Recompilar `dist/dividir_mbox_gui.exe` com PyInstaller para refletir a refatoração de `dividir_mbox.py` e `dividir_mbox_gui.py` na próxima distribuição.

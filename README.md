@@ -45,13 +45,27 @@ Inbox_erro_data.mbox
 
 ## Uso pelo terminal
 
+Modo direto via argumentos (nao interativo):
+
 No Windows:
+
+```powershell
+py dividir_mbox.py caminho\para\Inbox --modo ano_mes
+```
+
+No Linux:
+
+```bash
+python3 dividir_mbox.py caminho/para/Inbox --modo ano
+```
+
+Valores aceitos em `-m` / `--modo`: `ano` (padrao quando omitido) ou `ano_mes`.
+
+Modo interativo (sem informar o arquivo nos argumentos):
 
 ```powershell
 py dividir_mbox.py
 ```
-
-No Linux:
 
 ```bash
 python3 dividir_mbox.py
@@ -75,7 +89,7 @@ py -m pip install pyinstaller
 Gerar a versão grafica:
 
 ```powershell
-py -m PyInstaller --onefile --windowed --clean dividir_mbox_gui.py
+py -m PyInstaller --onefile --windowed --clean --icon=assets/dividir_mbox.ico --add-data "assets/dividir_mbox.ico;assets" dividir_mbox_gui.py
 ```
 
 O executavel sera criado em:
